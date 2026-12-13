@@ -3,11 +3,12 @@ using System.Linq;
 
 public static class ResponsePlanner
 {
-    // Highest risk first, then most people
+    // Highest risk first, then people who need help, then population
     public static List<string> CreatePlan(List<FloodZone> zones, float waterLevel)
     {
         return zones
             .OrderByDescending(z => z.GetRisk(waterLevel))
+            .ThenByDescending(z => z.needHelp)
             .ThenByDescending(z => z.population)
             .Select(z => Describe(z, waterLevel))
             .ToList();
@@ -19,6 +20,6 @@ public static class ResponsePlanner
         string action = risk == RiskLevel.High ? "Evacuate"
             : risk == RiskLevel.Medium ? "Prepare evacuation"
             : "Monitor";
-        return $"{action}: {zone.zoneName} ({zone.population} people, {risk} risk)";
+        return $"{action}: {zone.zoneName} ({zone.needHelp} need help, {zone.population} people, {risk} risk)";
     }
 }
