@@ -8,6 +8,7 @@ public class FloodZone
     public string zoneName;
     public float groundHeight; // meters
     public int population;
+    public int needHelp; // people who cannot evacuate on their own
 
     public float WaterDepth(float waterLevel) =>
         Mathf.Max(0f, waterLevel - groundHeight);
