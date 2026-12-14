@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.Linq;
+using ByteDance.PICO.XR;
 using UnityEngine;
 
 public class FloodSimulator : MonoBehaviour
@@ -16,15 +18,31 @@ public class FloodSimulator : MonoBehaviour
 
     private float waterLevel;
     private float timer;
+    private int highRiskCount;
 
     private void Update()
     {
         waterLevel = Mathf.Min(maxWaterLevel, waterLevel + riseRate * Time.deltaTime);
+        CheckAlerts();
+
         timer += Time.deltaTime;
         if (timer < reportInterval) return;
 
         timer = 0f;
         foreach (string line in ResponsePlanner.CreatePlan(zones, waterLevel))
             Debug.Log(line);
+    }
+
+    // Vibrate the PICO controllers when another zone reaches high risk
+    private void CheckAlerts()
+    {
+        int current = zones.Count(z => z.GetRisk(waterLevel) == RiskLevel.High);
+        if (current > highRiskCount)
+        {
+            Debug.Log("ALERT: a zone reached high risk");
+            if (!Application.isEditor)
+                PXR_Input.SendHapticImpulse(PXR_Input.VibrateType.BothController, 0.8f, 500);
+        }
+        highRiskCount = current;
     }
 }
