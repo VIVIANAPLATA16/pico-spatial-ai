@@ -17,6 +17,7 @@ public class FloodSimulator : MonoBehaviour
     [SerializeField] private float reportInterval = 5f;
 
     private float waterLevel;
+    public float WaterLevel => waterLevel;
     private float timer;
     private int highRiskCount;
 
